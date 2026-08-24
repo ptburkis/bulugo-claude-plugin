@@ -35,7 +35,7 @@
 - [x] Tests first / reproduction
 - [x] Implementation
 - [x] Review
-- [ ] Deploy
+- [x] Deploy
 - [x] Verify
 - [x] Handoff / closeout
 
@@ -50,6 +50,8 @@ Record concise evidence, not giant logs. Include command, result, and artifact p
 | 2026-08-25T00:24:00+01:00 | Added test/validation scripts before plugin implementation: structure checks, public-data/secret scan, and canonical tool drift comparison. |
 | 2026-08-25T01:00:00+01:00 | Implemented seven skills, manifest, remote MCP config, documentation, examples and capability snapshot. `npm test` passed: 47 tools, 22 resources, 12 prompts. |
 | 2026-08-25T01:00:00+01:00 | `claude plugin validate . --strict`: validation passed. Public-repository scan found no credentials, internal hosts or local paths after sanitisation. |
+| 2026-08-25T01:10:00+01:00 | Public repository created at `https://github.com/ptburkis/bulugo-claude-plugin`; main branch and worksheet tag pushed. |
+| 2026-08-25T01:10:00+01:00 | Fresh public clone verified: `npm test` passed against canonical source; strict Anthropic validation passed; public raw manifest returned expected plugin metadata. |
 
 ## Decisions
 | Time | Decision | Rationale |
@@ -67,19 +69,19 @@ Record concise evidence, not giant logs. Include command, result, and artifact p
 ## Verification
 - Automated tests: `npm test` passed; canonical surface contains 47 tools, 22 resources and 12 prompts.
 - Manual/browser checks: Not applicable; docs/plugin package only.
-- Deployment: Not applicable; no deploy requested.
+- Deployment: Public GitHub repository created and pushed.
 - Logs: Not applicable.
 - Screenshots/artifacts: Not applicable.
 
 ## Handoff
-- Current state: Plugin implementation and local verification complete on feature/934-claude-plugin.
-- Last completed step: Strict Anthropic validation and public-repository safety scan.
-- Next exact step: Create the public GitHub repository, push, and verify from a clean clone.
+- Current state: Submission-ready plugin is public and verified from a clean clone.
+- Last completed step: Public clean-clone verification.
+- Next exact step: Peter can review the manual test steps and submit the repository URL to Anthropic.
 - Blockers: None.
 - Files likely relevant next: `.claude-plugin/plugin.json`, `.mcp.json`, `skills/*/SKILL.md`, `canonical/bulugo-mcp-capabilities.json`.
 - Commands to resume: `git status --short --branch`, `npm test`, and `claude plugin validate . --strict`.
 
 ## Final Linkage
-- Final commit: pending
-- Worksheet tag: pending
-- Brain/ticket update: started activity logged; completion update pending
+- Final commit: this worksheet closeout commit
+- Worksheet tag: `worksheet/934-claude-plugin/final`
+- Brain/ticket update: completion evidence and review status recorded
