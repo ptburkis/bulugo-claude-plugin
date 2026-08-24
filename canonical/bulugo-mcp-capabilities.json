@@ -1,0 +1,1821 @@
+{
+  "checksums": {
+    "prompts": "8d7419b0f8eb4fd2a4969438892dc064cfb0676ce8555fe8647c3e9c0c829555",
+    "resources": "5e02d5d8f405a382fbf68e4619d4c41fdc4887a812b9a6c532e6c6af238804a9",
+    "tools": "7565c8a642e52d4ee550fe1335cbb766a15089cdfe33e491505828c027ada5c4"
+  },
+  "counts": {
+    "prompts": 12,
+    "resources": 22,
+    "tools": 47
+  },
+  "generatedFrom": {
+    "branch": "feature/910-verification-network-evidence",
+    "commit": "f75f856b83885b21c9b095a35bb234e15ab4eb9d",
+    "repository": "Bulugo canonical MCP implementation",
+    "shortCommit": "f75f856b"
+  },
+  "prompts": [
+    {
+      "args": [
+        {
+          "description": "Optional starting port name supplied by the user.",
+          "name": "port",
+          "required": false
+        },
+        {
+          "description": "Optional fuel grade (e.g. VLSFO, MGO).",
+          "name": "fuel_type",
+          "required": false
+        },
+        {
+          "description": "Optional volume in metric tonnes.",
+          "name": "volume",
+          "required": false
+        },
+        {
+          "description": "Optional delivery window — convert to ISO dates before calling the tool.",
+          "name": "delivery_window",
+          "required": false
+        }
+      ],
+      "description": "Guide an agent through collecting and submitting a Bulugo fuel quote request end to end. Reads the quote rubric, validates the port is live, sets price expectations, then calls create_quote_request once all required fields are gathered.",
+      "name": "buyer_get_quote"
+    },
+    {
+      "args": [
+        {
+          "description": "Origin port name (append country if ambiguous, e.g. 'Augusta, Italy').",
+          "name": "origin",
+          "required": true
+        },
+        {
+          "description": "Destination port name (append country if ambiguous, e.g. 'Cartagena, Colombia').",
+          "name": "destination",
+          "required": true
+        },
+        {
+          "description": "Fuel grade to compare (e.g. VLSFO, MGO). Defaults to VLSFO if not specified.",
+          "name": "fuel_type",
+          "required": false
+        }
+      ],
+      "description": "Guide an agent through comparing bunker prices along a maritime route, identifying cheaper alternative ports within a small deviation, and presenting a savings analysis. Combines plan_route and check_route_alternatives.",
+      "name": "compare_ports_for_route"
+    },
+    {
+      "args": [
+        {
+          "description": "The UUID of the lead, as returned by get_my_leads.",
+          "name": "lead_id",
+          "required": true
+        }
+      ],
+      "description": "Guide a supplier agent through reviewing a matched lead and submitting a price response (USD/MT) plus delivery window. Reads the supplier playbook, validates port + product match against the supplier's coverage, then calls respond_to_lead.",
+      "name": "supplier_respond_to_lead"
+    },
+    {
+      "args": [
+        {
+          "description": "Port name to add or update, e.g. ROTTERDAM, SINGAPORE. Optional — agent will ask if missing.",
+          "name": "port_name",
+          "required": false
+        },
+        {
+          "description": "Comma-separated fuel grades, e.g. VLSFO,MGO. Optional — agent will ask if missing.",
+          "name": "products",
+          "required": false
+        }
+      ],
+      "description": "Supplier port expansion — guides the user through adding a new port or updating products at an existing port, with canonical name lookup.",
+      "name": "add_or_update_port_coverage"
+    },
+    {
+      "args": [],
+      "description": "Buyer quote status review — fetches open quote requests and supplier responses, presenting a clear summary of what's pending and what has been quoted.",
+      "name": "check_my_open_quotes"
+    },
+    {
+      "args": [
+        {
+          "description": "Origin port of the voyage, e.g. SINGAPORE. Agent will ask if missing.",
+          "name": "from_port",
+          "required": false
+        },
+        {
+          "description": "Destination port of the voyage, e.g. ROTTERDAM. Agent will ask if missing.",
+          "name": "to_port",
+          "required": false
+        }
+      ],
+      "description": "Buyer route bunkering comparison — finds and compares live fuel prices at ports along a shipping lane to identify the cheapest bunkering stop.",
+      "name": "compare_route_bunker_options"
+    },
+    {
+      "args": [
+        {
+          "description": "Port name where fuel is needed, e.g. ROTTERDAM, SINGAPORE, FUJAIRAH.",
+          "name": "port",
+          "required": false
+        },
+        {
+          "description": "Fuel grade, e.g. VLSFO, MGO, HSFO, LSMGO.",
+          "name": "fuel_grade",
+          "required": false
+        }
+      ],
+      "description": "Buyer one-shot price lookup — fetches live VLSFO/MGO/HSFO prices at a named port and presents them clearly.",
+      "name": "get_bunker_price"
+    },
+    {
+      "args": [],
+      "description": "Supplier lead triage — fetches pending leads and walks the user through responding with prices or declining each one.",
+      "name": "respond_to_open_leads"
+    },
+    {
+      "args": [
+        {
+          "description": "The user's original phrasing, e.g. \"what ports and products am I set up to supply?\"",
+          "name": "user_question",
+          "required": false
+        }
+      ],
+      "description": "Supplier orientation workflow — calls get_my_profile, get_my_ports, get_my_products, get_my_lubricants and presents a unified coverage summary.",
+      "name": "show_my_supply_setup"
+    },
+    {
+      "args": [
+        {
+          "description": "Port name where fuel is needed, e.g. ROTTERDAM, SINGAPORE, FUJAIRAH.",
+          "name": "port",
+          "required": false
+        },
+        {
+          "description": "Fuel grade requested, e.g. VLSFO, MGO, HSFO, LSMGO, ULSFO.",
+          "name": "fuel_grade",
+          "required": false
+        },
+        {
+          "description": "Quantity in metric tonnes, e.g. 500.",
+          "name": "quantity_mt",
+          "required": false
+        },
+        {
+          "description": "Expected time of arrival / delivery window start date (ISO 8601), e.g. 2026-06-15.",
+          "name": "eta",
+          "required": false
+        }
+      ],
+      "description": "Buyer RFQ workflow — collects port, fuel grade, quantity, and ETA from the user, then calls create_quote_request once all fields are confirmed.",
+      "name": "submit_quote_request"
+    },
+    {
+      "args": [
+        {
+          "description": "Intended action — 'add', 'remove', or 'review'. Optional — agent will ask if missing.",
+          "name": "action",
+          "required": false
+        },
+        {
+          "description": "Brand, category, or product name to act on, e.g. \"Castrol\", \"Gear Oil\", \"TLX Plus 40\". Optional.",
+          "name": "product_query",
+          "required": false
+        }
+      ],
+      "description": "Supplier lubricant catalogue management — review current offerings, add by brand/category/product, or remove specific products.",
+      "name": "update_lubricant_offerings"
+    },
+    {
+      "args": [
+        {
+          "description": "The supplier's latest pricing-update request or free-text question.",
+          "name": "user_question",
+          "required": false
+        }
+      ],
+      "description": "Review the supplier's current price freshness, identify stale or missing coverage, update prices with the MCP tool, and explain how that should help their supplier tier.",
+      "name": "update_my_pricing"
+    }
+  ],
+  "remoteMcpEndpoint": "https://my.bulugo.com/v1/mcp",
+  "resources": [
+    {
+      "description": "Bulugo Buyer Playbook",
+      "mimeType": "text/markdown",
+      "name": "buyer-playbook",
+      "uri": "bulugo://guide/buyer-playbook.md"
+    },
+    {
+      "description": "example-quote-vlsfo-singapore-500t",
+      "mimeType": "application/json",
+      "name": "example-quote-vlsfo-singapore-500t",
+      "uri": "bulugo://example/example-quote-vlsfo-singapore-500t.json"
+    },
+    {
+      "description": "Marine Fuel Glossary (Bulugo)",
+      "mimeType": "text/markdown",
+      "name": "fuel-glossary",
+      "uri": "bulugo://guide/fuel-glossary.md"
+    },
+    {
+      "description": "Bulugo Port Launch Taxonomy",
+      "mimeType": "text/markdown",
+      "name": "ports-taxonomy",
+      "uri": "bulugo://taxonomy/ports-taxonomy.md"
+    },
+    {
+      "description": "Bulugo Quote Rubric",
+      "mimeType": "text/markdown",
+      "name": "quote-rubric",
+      "uri": "bulugo://guide/quote-rubric.md"
+    },
+    {
+      "description": "A marine fuel bunker quote request submitted by a buyer agent via create_quote_request. The buyer_id is derived from the API key and is never supplied by the agent.",
+      "mimeType": "application/json",
+      "name": "quote-schema",
+      "uri": "bulugo://schema/quote-schema.json"
+    },
+    {
+      "description": "Bulugo Supplier Playbook",
+      "mimeType": "text/markdown",
+      "name": "supplier-playbook",
+      "uri": "bulugo://guide/supplier-playbook.md"
+    },
+    {
+      "description": "quote-request-vlsfo-rotterdam",
+      "mimeType": "application/json",
+      "name": "quote-request-vlsfo-rotterdam",
+      "uri": "bulugo://examples/quote-request-vlsfo-rotterdam.json"
+    },
+    {
+      "description": "supplier-coverage-fujairah",
+      "mimeType": "application/json",
+      "name": "supplier-coverage-fujairah",
+      "uri": "bulugo://examples/supplier-coverage-fujairah.json"
+    },
+    {
+      "description": "Start here. Tells the agent how to branch by existing account/token status before using Bulugo tools.",
+      "mimeType": "text/markdown",
+      "name": "agent-onboarding",
+      "uri": "bulugo://guide/agent-onboarding.md"
+    },
+    {
+      "description": "Buyer journey map: price checks, RFQ submission, quote tracking, and route planning. Maps user phrasings to the right tools.",
+      "mimeType": "text/markdown",
+      "name": "buyer-workflow",
+      "uri": "bulugo://guide/buyer-workflow.md"
+    },
+    {
+      "description": "What 'good' supplier coverage looks like on Bulugo — which fuel grades to list, when to add MOQ and notes, and how port names are canonicalised.",
+      "mimeType": "text/markdown",
+      "name": "listing-rubric",
+      "uri": "bulugo://guide/listing-rubric.md"
+    },
+    {
+      "description": "When to use plan_route vs check_route_alternatives, what 'cheaper bunkering port' means, and ECA implications for route fuel choices.",
+      "mimeType": "text/markdown",
+      "name": "route-bunker-workflow",
+      "uri": "bulugo://guide/route-bunker-workflow.md"
+    },
+    {
+      "description": "Supplier journey map: how to check coverage, respond to leads, and update products or prices. Maps user phrasings to the right tools.",
+      "mimeType": "text/markdown",
+      "name": "supplier-workflow",
+      "uri": "bulugo://guide/supplier-workflow.md"
+    },
+    {
+      "description": "Compliance guardrails: what the agent must refuse — sanctions evasion, fuel-grade fraud, MARPOL bypass — and how to redirect to compliant alternatives.",
+      "mimeType": "text/markdown",
+      "name": "regulatory",
+      "uri": "bulugo://policy/regulatory.md"
+    },
+    {
+      "description": "Canonical shape for a marine fuel quote request submitted via create_quote_request or the buyer workflow.",
+      "mimeType": "application/json",
+      "name": "quote-request",
+      "uri": "bulugo://schema/quote-request.json"
+    },
+    {
+      "description": "Canonical shape for a supplier's port and product coverage entry, as returned by get_my_ports and used by add_port / update_products.",
+      "mimeType": "application/json",
+      "name": "supplier-coverage",
+      "uri": "bulugo://schema/supplier-coverage.json"
+    },
+    {
+      "description": "Fast Starter badge explainer for new suppliers. Covers activation, tier floor, routing boost, retirement rules, and what happens after the badge ends.",
+      "mimeType": "text/markdown",
+      "name": "fast-starter-badge",
+      "uri": "bulugo://supplier/fast-starter-badge.md"
+    },
+    {
+      "description": "Supplier tier policy for Bulugo pricing engagement. Explains the Cold start, Bronze, Silver, Gold, and Platinum overlay, the volume and excellence paths, and how fresh prices affect supplier standing.",
+      "mimeType": "text/markdown",
+      "name": "tier-policy",
+      "uri": "bulugo://supplier/tier-policy.md"
+    },
+    {
+      "description": "Marine fuel grade reference: VLSFO, HSFO, MGO, LSMGO, ULSFO, biofuels — who uses each grade, when it applies, and IMO 2020 / ECA context.",
+      "mimeType": "text/markdown",
+      "name": "fuel-grades",
+      "uri": "bulugo://taxonomy/fuel-grades.md"
+    },
+    {
+      "description": "Marine lubricant category definitions — cylinder oil, system oil, trunk piston, gear oil, hydraulic — where each fits on the vessel and when to recommend it.",
+      "mimeType": "text/markdown",
+      "name": "lubricant-categories",
+      "uri": "bulugo://taxonomy/lubricant-categories.md"
+    },
+    {
+      "description": "Regional port groupings used on Bulugo — NW Europe, Med, ME Gulf, SE Asia, NE Asia, US Gulf, Caribbean, S America, Africa — with example ports.",
+      "mimeType": "text/markdown",
+      "name": "port-regions",
+      "uri": "bulugo://taxonomy/port-regions.md"
+    }
+  ],
+  "schemaVersion": 1,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Get local Bulugo market prices for a specific marine port. Returns price-per-metric-tonne in USD for VLSFO, HSFO, MGO, LSMGO and other grades when fresh data exists, including avg, min, max, daily change, and timestamp. If data is stale or missing, returns an explicit stale/no-data state and should be paired with create_quote_request for firm supplier pricing.",
+      "inputSchema": {
+        "properties": {
+          "port": {
+            "description": "Port name as commonly known — use the full city or port name without country suffixes or abbreviations. Good: \"SINGAPORE\", \"Rotterdam\", \"Fujairah\". Bad: \"SG\" (use full name), \"Singapore Port\" (drop the word \"Port\"), \"FUJ\" (use full name).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "port"
+        ],
+        "type": "object"
+      },
+      "name": "get_fuel_prices",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Fuel Prices"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return the complete list of ports that currently have fuel pricing data in the Bulugo index. Each entry contains the port name in the canonical form expected by get_fuel_prices and get_fuel_market_summary. Call this first when you are not sure whether a particular port has data, or when you want to enumerate all covered ports for a regional survey.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "list_fuel_ports",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "List Fuel Ports"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return an aggregated snapshot of the global marine fuel market across all indexed ports. The response includes the cheapest port per fuel grade, the five largest day-on-day price movers, and the total number of ports and price points analysed. Use this for high-level market overviews or when the user asks \"where is VLSFO cheapest right now\"; for a specific port, use get_fuel_prices instead.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_fuel_market_summary",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Fuel Market Summary"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return read-only guidance for a new or anonymous supplier asking what Bulugo does and how to onboard. This tool never creates supplier accounts, buyer quote requests, leads, queue jobs, notifications, or outbound messages; it only explains the supplier signup and post-approval management path.",
+      "inputSchema": {
+        "properties": {
+          "intent": {
+            "description": "Optional natural-language summary of the supplier onboarding question.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_supplier_onboarding",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Supplier Onboarding"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Submit a marine fuel bunker quote request on behalf of a buyer. Creates a lead in the Bulugo platform and immediately notifies matched suppliers by WhatsApp or email, returning a quote_id and the number of suppliers contacted. Use this when the user explicitly asks to request quotes or buy fuel; do not call it speculatively during a price-check conversation. Each call creates a new lead — call get_quote_status to check responses after submission.",
+      "inputSchema": {
+        "properties": {
+          "delivery_from": {
+            "description": "Earliest acceptable delivery date in YYYY-MM-DD format. Represents the start of the laycan (lay days cancelling) window. Good: \"2026-06-01\". Bad: \"1 June\" (must be ISO format), \"tomorrow\" (must be a calendar date).",
+            "type": "string"
+          },
+          "delivery_to": {
+            "description": "Latest acceptable delivery date in YYYY-MM-DD format — the end of the laycan window. Must be the same as or later than delivery_from. Good: \"2026-06-05\". Bad: \"end of June\" (must be ISO format).",
+            "type": "string"
+          },
+          "port": {
+            "description": "Delivery port name where bunkering is required. Good: \"SINGAPORE\", \"Fujairah\", \"Rotterdam\". Bad: \"SG\", \"Singapore Port\" (drop \"Port\"), \"anywhere in Asia\" (must be a specific port).",
+            "type": "string"
+          },
+          "product": {
+            "description": "Fuel grade being requested. Typical values: \"VLSFO\" (0.5% sulphur, the most common), \"HSFO\" (3.5% sulphur, high sulphur), \"MGO\" (marine gasoil, distillate), \"LSMGO\" (low-sulphur gasoil), \"ULSFO\". Ask the user if uncertain — the wrong grade will produce irrelevant quotes.",
+            "type": "string"
+          },
+          "vessel_name": {
+            "description": "Name of the vessel to be bunkered, if known. Optional — omit if the user has not specified a vessel. Good: \"MV PACIFIC TRADER\". Suppliers use this to look up vessel type and capacity.",
+            "type": "string"
+          },
+          "volume": {
+            "description": "Requested volume as a positive number in the unit specified by volume_unit (default metric tonnes). Typical bunker stems range from 100 MT for small vessels to 5,000+ MT for large tankers. Must be greater than zero.",
+            "type": "number"
+          },
+          "volume_unit": {
+            "default": "MT",
+            "description": "Unit for the volume field. Default is \"MT\" (metric tonnes). Omit this field to use MT. Other accepted values: \"CBM\" (cubic metres), \"BBLS\" (barrels).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "port",
+          "product",
+          "volume",
+          "delivery_from",
+          "delivery_to"
+        ],
+        "type": "object"
+      },
+      "name": "create_quote_request",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": false
+      },
+      "title": "Create Quote Request"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Check the current status of a submitted fuel quote request and retrieve any supplier price responses. Returns the lead details (port, product, volume, delivery window), a response summary (total notified, pending, quoted, declined), and a list of individual supplier responses including quoted prices in USD/MT. Use this after create_quote_request to check whether suppliers have responded; call it again periodically — suppliers typically respond within a few hours.",
+      "inputSchema": {
+        "properties": {
+          "quote_id": {
+            "description": "The UUID quote identifier returned by create_quote_request. Good: \"3f2504e0-4f89-11d3-9a0c-0305e82c3301\". Bad: a partial ID or any text other than the exact ID returned at creation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quote_id"
+        ],
+        "type": "object"
+      },
+      "name": "get_quote_status",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": false
+      },
+      "title": "Get Quote Status"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Record explicit authenticated buyer consent for Bulugo RFQ supplier matching and terms after create_quote_request returns BUYER_CONSENT_REQUIRED. Use only after the user clearly agrees to both required consents. Pass the resume_token returned by create_quote_request so Bulugo can audit the exact pending RFQ and return the same arguments for one resumed submission.",
+      "inputSchema": {
+        "properties": {
+          "consent_matching": {
+            "description": "Must be true only after the authenticated buyer explicitly accepts supplier matching and contact processing for this pending RFQ.",
+            "type": "boolean"
+          },
+          "consent_terms": {
+            "description": "Must be true only after the authenticated buyer explicitly accepts Bulugo terms for processing this RFQ and related supplier matching workflow.",
+            "type": "boolean"
+          },
+          "resume_token": {
+            "description": "Signed resume token returned in create_quote_request BUYER_CONSENT_REQUIRED metadata for the exact pending RFQ and authenticated buyer account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consent_terms",
+          "consent_matching",
+          "resume_token"
+        ],
+        "type": "object"
+      },
+      "name": "record_buyer_quote_consent",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": false
+      },
+      "title": "Record Buyer Quote Consent"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return a privacy-safe count of active suppliers registered to serve a specific port and fuel product, together with recent market activity metrics. Individual supplier names and contact details are never exposed — this tool is for gauging market depth before submitting a quote. Use it when the user asks \"are there suppliers in Rotterdam for VLSFO?\" or \"how competitive is Fujairah for MGO?\". For a cross-port comparison, use get_market_overview.",
+      "inputSchema": {
+        "properties": {
+          "port": {
+            "description": "Port name to search for active suppliers. Good: \"SINGAPORE\", \"Rotterdam\". Bad: \"SG\" (use full name).",
+            "type": "string"
+          },
+          "product": {
+            "description": "Fuel product to search for at the given port. Typical values: \"VLSFO\", \"HSFO\", \"MGO\", \"LSMGO\". Must be a specific grade — broad terms like \"bunkers\" are not matched.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "port",
+          "product"
+        ],
+        "type": "object"
+      },
+      "name": "search_suppliers",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": false
+      },
+      "title": "Search Suppliers"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return a comprehensive overview of the Bulugo marketplace including port coverage, supplier counts per port, product availability, and recent quote activity. The response highlights the best-covered ports (most suppliers) and emerging markets. Use this when the user wants a global picture of supplier availability, or before recommending which port to bunker at. For pricing data alongside coverage, follow up with get_fuel_market_summary or get_fuel_prices.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_market_overview",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Market Overview"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Structured marine lubricant catalogue search across valid brand and category filters only. Do not pass natural-language or free-text buyer requests here. Use get_lubricant_brands and get_lubricant_categories first to discover valid values, then call this tool with brand and/or category/type. For detailed specs on a known product, use get_lubricant_details.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "brand": {
+            "description": "Structured brand filter. Use values returned by get_lubricant_brands, e.g. \"Castrol\", \"Shell\", \"Total\", \"Mobil\", \"Chevron\", \"ExxonMobil\". Case-insensitive.",
+            "type": "string"
+          },
+          "category": {
+            "description": "Structured category filter. Use values returned by get_lubricant_categories, e.g. \"CYLINDER OIL\", \"HYDRAULIC OIL\", \"GEAR OIL\", \"GREASE\", \"SYSTEM OIL\", \"TURBINE OIL\". Case-insensitive.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum number of results to return. Defaults to 20; maximum is 50. Increase when the user asks to see all matching products.",
+            "type": "number"
+          },
+          "type": {
+            "description": "Alias for category when the user asks for a lubricant type. Use values returned by get_lubricant_categories, e.g. \"Cylinder Oil\" for two-stroke main-engine cylinder oils.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "search_lubricants",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Search Lubricants"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List all lubricant categories in the Bulugo catalogue along with the number of products and distinct brands in each category. Returns a summary with total product count, total brand count, and total category count. Use this to orient the user when they ask \"what types of lubricants do you have?\" or to discover valid category values before calling search_lubricants with a category filter.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_lubricant_categories",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Lubricant Categories"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List all lubricant brands available in the Bulugo catalogue, with product counts. Use this to validate a brand before filtering lubricant searches or adding supplier lubricant offerings.",
+      "inputSchema": {
+        "properties": {
+          "category": {
+            "description": "Optional lubricant category filter, e.g. \"CYLINDER OIL\", \"GEAR OIL\", \"GREASE\".",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_lubricant_brands",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Lubricant Brands"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Retrieve detailed specifications for one or more lubricant products matching a name or brand filter. Returns up to 25 results including name, brand, category, viscosity, application description, and EAL certification. Use this when the user already has a product or brand in mind and wants full specs before requesting a quote. Use search_lubricants when the user is still browsing and needs broader discovery.",
+      "inputSchema": {
+        "properties": {
+          "brand": {
+            "description": "Brand name to filter by. Good: \"Shell\", \"Castrol\". Returns all active products for that brand when used without product_name.",
+            "type": "string"
+          },
+          "product_name": {
+            "description": "Partial or full product name to match. Good: \"Castrol Alpha SP 220\", \"Tonna\". Bad: \"oil\" (too broad — combine with brand or category). At least one of product_name or brand is required.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_lubricant_details",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Lubricant Details"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Calculate the maritime route between two ports and return the distance in nautical miles, estimated voyage time in days at 12 knots, and a map image. Use this when the user asks about distance, voyage time, or wants to visualise a route. For fuel price comparison along the route, follow up with check_route_alternatives — do not call plan_route and check_route_alternatives for the same ports in parallel, as check_route_alternatives includes the route details in its response.",
+      "inputSchema": {
+        "properties": {
+          "destination": {
+            "description": "Destination port name. Same disambiguation rules apply as for origin. Good: \"Fujairah\", \"Houston\", \"Cartagena, Colombia\". Bad: \"Cartagena\" alone (ambiguous — use \"Cartagena, Colombia\" or \"Cartagena, Spain\").",
+            "type": "string"
+          },
+          "origin": {
+            "description": "Origin port name. For port names that exist in multiple countries, append the country to disambiguate. Good: \"Singapore\", \"Rotterdam\", \"Augusta, Italy\". Bad: \"Augusta\" alone (ambiguous — append country), \"SG\" (use full name).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "destination"
+        ],
+        "type": "object"
+      },
+      "name": "plan_route",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": false
+      },
+      "title": "Plan Route"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Find the cheapest bunkering port along a shipping route by comparing fuel prices at ports within 50 nautical miles of the shipping lane. Returns the route geometry, distance and voyage time, a ranked list of alternative bunkering ports with current prices, deviation distance from the main route, and a savings estimate if quantity is supplied. Use this when the user asks \"where should I bunker on this voyage?\" or \"can I save money by diverting?\". No need to call plan_route first — this tool includes the route data in its response.",
+      "inputSchema": {
+        "properties": {
+          "destination": {
+            "description": "Destination port name. Append country for ambiguous names: \"Cartagena, Colombia\" not \"Cartagena\". Good: \"Fujairah\", \"Houston\". Bad: \"Cartagena\" alone (ambiguous).",
+            "type": "string"
+          },
+          "fuelGrade": {
+            "description": "Fuel grade to compare prices for along the route. Good: \"VLSFO\", \"HSFO\", \"MGO\". Use the same grade the vessel burns — different grades are not interchangeable and prices vary significantly.",
+            "type": "string"
+          },
+          "origin": {
+            "description": "Origin port name. Append country for ambiguous names: \"Augusta, Italy\" not \"Augusta\". Good: \"Singapore\", \"Rotterdam\". Bad: \"Augusta\" alone (ambiguous).",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Optional — the intended bunker quantity in metric tonnes. When provided, the response includes a total cost and savings calculation per alternative port. Omit if the user only wants to compare prices, not total spend.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "fuelGrade"
+        ],
+        "type": "object"
+      },
+      "name": "check_route_alternatives",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": false
+      },
+      "title": "Check Route Alternatives"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List supported canonical ports in the Bulugo port catalog with their coordinates, region, and country. Returns name, latitude, longitude, region, and country for each port. Optionally filter by region or country to limit the result set. Use this to enumerate valid port names before calling plan_route, check_route_alternatives, or supplier coverage tools.",
+      "inputSchema": {
+        "properties": {
+          "country": {
+            "description": "Filter by country full name or 2-letter ISO code. Good: \"Netherlands\", \"NL\", \"Singapore\", \"SG\". Case-insensitive. Omit to return all countries.",
+            "type": "string"
+          },
+          "region": {
+            "description": "Filter by geographic region name. Good: \"Asia\", \"Europe\", \"Middle East\", \"Americas\". Case-insensitive partial match. Omit to return all regions.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_route_ports",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "List Route Ports"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Submit a lubricant supply quote request to Bulugo for a known catalogue product. Unknown or fictional product names are rejected without creating a lead or basket. Creates a lubricant lead in the platform and triggers notifications to available lubricant suppliers only after the product resolves to an active catalogue row, returning a lead_id and the number of suppliers available. Use this when the user explicitly asks to source or buy a lubricant product at a port. Each successful call creates a new lead — if the user is vague about the exact grade, first use get_lubricant_brands and get_lubricant_categories, then search_lubricants with structured brand/category filters.",
+      "inputSchema": {
+        "properties": {
+          "brand_preference": {
+            "description": "Optional preferred brand. Good: \"Castrol\", \"Shell\". When omitted, suppliers may offer equivalent products from any brand.",
+            "type": "string"
+          },
+          "delivery_date": {
+            "description": "Optional delivery date in YYYY-MM-DD format. Good: \"2026-07-15\". When omitted, the request is treated as \"as soon as available\".",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Optional additional notes for suppliers, such as technical requirements, special handling, or delivery access constraints.",
+            "type": "string"
+          },
+          "port": {
+            "description": "Port where delivery is required. Good: \"Singapore\", \"Rotterdam\". Bad: \"SG\" (use full port name).",
+            "type": "string"
+          },
+          "product": {
+            "description": "Lubricant product name or type being requested. Good: \"Castrol Alpha SP 220\", \"Shell Omala S2 G 220\", \"cylinder oil BN 100\". Bad: \"oil\" (too vague — use get_lubricant_brands, get_lubricant_categories, then structured search_lubricants first).",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Quantity required, as a human-readable string including units. Good: \"200 litres\", \"4 x 20L drums\", \"1 IBC (1000L)\". Bad: \"200\" (omit units — always include units so suppliers can quote accurately).",
+            "type": "string"
+          },
+          "vessel_name": {
+            "description": "Optional — name of the vessel requiring the lubricant. Good: \"MV OCEAN SPIRIT\". Helps suppliers identify vessel type and tailor recommendations.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "quantity",
+          "port"
+        ],
+        "type": "object"
+      },
+      "name": "request_lubricant_quote",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": false
+      },
+      "title": "Request Lubricant Quote"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Retrieve fuel quote leads that have been matched and sent to this supplier account via the lead_pings table. Each lead includes the port, product, volume, delivery window, current lead status, your response status, and any price you have quoted. Use this to see pending leads requiring a response; filter by status \"pending\" to see only leads awaiting your reply. Use respond_to_lead to submit a price for a specific lead.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "description": "Maximum number of leads to return. Defaults to 20; maximum is 100. Increase when the supplier needs to review a longer history.",
+            "type": "number"
+          },
+          "status": {
+            "description": "Optional status filter. \"pending\" returns leads where you have not yet responded. \"yes\" returns leads where you accepted and quoted a price. \"no\" returns declined leads. \"expired\" is not returned by default — only active leads are shown. Omit to return all recent leads regardless of status.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_my_leads",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Get My Leads"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Submit a price quote for a fuel lead that has been matched to this supplier account. Sets your response to \"yes\", records the quoted price and currency, and triggers a notification to the buyer. Can only be called for leads visible via get_my_leads — attempting to respond to a lead not matched to your account will return an error. Expired leads cannot be responded to. Call get_my_leads first to retrieve the lead_id.",
+      "inputSchema": {
+        "properties": {
+          "currency": {
+            "default": "USD",
+            "description": "Currency code for the quoted price. Default is \"USD\". Typical values: \"USD\", \"EUR\", \"SGD\". Omit to use USD.",
+            "type": "string"
+          },
+          "lead_id": {
+            "description": "UUID of the lead to respond to. Obtain this from the lead_id field returned by get_my_leads. Must be a lead matched to your supplier account.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Optional additional terms, conditions, or notes for the buyer. Good: \"Price valid 24h\", \"Subject to port availability\", \"Ex-wharf delivery only\".",
+            "type": "string"
+          },
+          "price": {
+            "description": "Your quoted price per metric tonne as a positive number. Good: 620.50 (USD/MT). Bad: 0, negative numbers, or a total cost rather than a per-tonne rate.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lead_id",
+          "price"
+        ],
+        "type": "object"
+      },
+      "name": "respond_to_lead",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Respond to Lead"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List all ports in this supplier's coverage area, grouped by port with the list of products offered at each. Returns port_name, port_normalized, and products array per port, plus a total port_count. Use this before update_products or remove_port to confirm the current state of your coverage, or when the user asks \"which ports am I registered for?\". For a flat list of unique products across all ports, use get_my_products.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_my_ports",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Get My Ports"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Add a new port to this supplier's coverage area and register the specified fuel products at that port. The port name is resolved against the Bulugo port catalog via fuzzy matching — if the name is not found, the call returns an error with a suggestion to check spelling. Products already registered at the port are skipped without error. Use update_products to change the product list for an existing port; use get_my_ports to verify coverage after adding.",
+      "inputSchema": {
+        "properties": {
+          "port_name": {
+            "description": "Port name to add to your coverage. Must be a supported canonical port — use list_route_ports to confirm. Good: \"SINGAPORE\", \"ROTTERDAM\", \"FUJAIRAH\". Bad: \"SG\" (use full name), \"Singapore anchorage\" (use the canonical port name).",
+            "type": "string"
+          },
+          "products": {
+            "description": "Array of fuel product codes to supply at this port. Good: [\"MGO\", \"VLSFO\", \"HSFO\"]. At least one product is required. Typical values: \"MGO\", \"VLSFO\", \"HSFO\", \"LSMGO\", \"ULSFO\".",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "port_name",
+          "products"
+        ],
+        "type": "object"
+      },
+      "name": "add_port",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Add Port"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Permanently remove an entire port and all its associated fuel products from this supplier's coverage. This deletes all product entries for the port — it cannot be undone via MCP. To remove only a single product from a port while keeping others, use update_products with the reduced product list instead. Calling this for a port not in your coverage returns success with zero rows deleted.",
+      "inputSchema": {
+        "properties": {
+          "port_name": {
+            "description": "Name of the port to remove from your coverage. Must match a port currently registered to your account — use get_my_ports to confirm. Good: \"ROTTERDAM\", \"Singapore\". Removal is case-insensitive and uses normalized matching.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "port_name"
+        ],
+        "type": "object"
+      },
+      "name": "remove_port",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Remove Port"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return a flat list of all unique fuel products this supplier offers across all ports, plus a breakdown by port showing which products are offered where. Use this to get a product-centric view of coverage; for a port-centric view (ports with their product lists), use get_my_ports instead.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_my_products",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Get My Products"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List all lubricant products currently offered by this supplier account. Use before adding or removing lubricant products.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_my_lubricants",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Get My Lubricants"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Replace the complete product list for a specific port in this supplier's coverage. The operation deletes all existing product entries for the port and inserts the new list — making it idempotent (calling twice with the same list produces the same result). To remove a single product while keeping others, fetch the current list with get_my_ports, remove the unwanted product from the array, and call update_products with the updated array. Passing an empty products array removes all products and deletes the port from coverage.",
+      "inputSchema": {
+        "properties": {
+          "port_name": {
+            "description": "Port name to update. Must exist in the Bulugo port catalog. Good: \"SINGAPORE\", \"Rotterdam\". Verified via port catalog lookup — typos will return an error.",
+            "type": "string"
+          },
+          "products": {
+            "description": "New complete product list for this port — replaces whatever was registered before. Good: [\"VLSFO\", \"MGO\"]. Pass an empty array [] to remove all products and drop the port from coverage entirely.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "port_name",
+          "products"
+        ],
+        "type": "object"
+      },
+      "name": "update_products",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Update Products"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return this supplier's profile information from the Bulugo platform. Includes company_name, contact_name, website, account status, onboarding completion flag, leads_received/accepted/declined counts, average response time in minutes, port/product coverage counts, and current displayed tier when available. Use this for a broad account overview; call get_my_supplier_tier for tier-specific performance guidance.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_my_profile",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Get My Profile"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Add a single lubricant catalogue product to this supplier account. Use search_lubricants or get_lubricant_details first to identify the product.",
+      "inputSchema": {
+        "properties": {
+          "product_id": {
+            "description": "Catalogue product ID to add.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Optional product name/search query if product_id is not known.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "add_lubricant",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Add Lubricant"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Remove a single lubricant product from this supplier account. Call get_my_lubricants first to retrieve the product_id.",
+      "inputSchema": {
+        "properties": {
+          "product_id": {
+            "description": "Lubricant product ID to remove from this supplier account offering list.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "type": "object"
+      },
+      "name": "remove_lubricant",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Remove Lubricant"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Bulk-add lubricant products to this supplier account by brand, category, or explicit product IDs.",
+      "inputSchema": {
+        "properties": {
+          "brand": {
+            "description": "Add all products from this brand.",
+            "type": "string"
+          },
+          "category": {
+            "description": "Add all products in this category.",
+            "type": "string"
+          },
+          "product_ids": {
+            "description": "Specific lubricant product IDs to add.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "name": "bulk_add_lubricants",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Bulk Add Lubricants"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Bulk-remove lubricant products from this supplier account by brand, category, or explicit product IDs.",
+      "inputSchema": {
+        "properties": {
+          "brand": {
+            "description": "Remove all current offerings from this brand.",
+            "type": "string"
+          },
+          "category": {
+            "description": "Remove all current offerings in this category.",
+            "type": "string"
+          },
+          "product_ids": {
+            "description": "Specific lubricant product IDs to remove.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "name": "bulk_remove_lubricants",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Bulk Remove Lubricants"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Respond to multiple matched buyer leads in one call. Prefer this over repeated respond_to_lead calls when triaging several pending leads.",
+      "inputSchema": {
+        "properties": {
+          "responses": {
+            "description": "Array of lead response objects to submit together for pending supplier leads returned by get_my_leads.",
+            "items": {
+              "properties": {
+                "lead_id": {
+                  "description": "Lead UUID returned by get_my_leads for the pending opportunity to answer.",
+                  "type": "string"
+                },
+                "price": {
+                  "description": "Quoted USD per metric tonne price to include when accepting the lead.",
+                  "type": "number"
+                },
+                "response": {
+                  "description": "Supplier decision for this lead, normally yes to quote or no to decline.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "lead_id",
+                "response"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "responses"
+        ],
+        "type": "object"
+      },
+      "name": "batch_respond_to_leads",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Batch Respond To Leads"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Record won or lost commercial outcomes for multiple accepted supplier leads in one call. Prefer this over repeated update_lead_outcome calls when closing several lead records at once; won outcomes should include the final agreed price where available.",
+      "inputSchema": {
+        "properties": {
+          "updates": {
+            "description": "Array of outcome updates to apply together. Each item should reference an accepted lead and mark it as won or lost.",
+            "items": {
+              "properties": {
+                "final_price": {
+                  "description": "Optional final agreed price per metric tonne for won business.",
+                  "type": "number"
+                },
+                "lead_id": {
+                  "description": "Lead UUID from get_my_leads for the accepted opportunity being updated.",
+                  "type": "string"
+                },
+                "outcome": {
+                  "description": "Commercial outcome for this lead. Use \"won\" when the buyer accepted the offer and \"lost\" when the buyer chose another option.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "lead_id",
+                "outcome"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "updates"
+        ],
+        "type": "object"
+      },
+      "name": "batch_update_lead_outcomes",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Batch Update Lead Outcomes"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Record the commercial outcome for a lead response, such as won or lost, optionally with the final price.",
+      "inputSchema": {
+        "properties": {
+          "lead_id": {
+            "description": "Lead UUID returned by get_my_leads for the opportunity whose commercial outcome is being updated.",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "Commercial result for the lead, such as won, lost, pending, or no_response after follow-up.",
+            "type": "string"
+          },
+          "price": {
+            "description": "Optional final agreed price per metric tonne for won business.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lead_id",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "name": "update_lead_outcome",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Update Lead Outcome"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Add multiple supported canonical ports and product lists to this supplier account in one call, avoiding repetitive per-port setup actions.",
+      "inputSchema": {
+        "properties": {
+          "ports": {
+            "description": "Array of supplier port coverage entries to add, each with a port name and supplied fuel products.",
+            "items": {
+              "properties": {
+                "port_name": {
+                  "description": "Supported canonical port name to add to this supplier coverage profile.",
+                  "type": "string"
+                },
+                "products": {
+                  "description": "Fuel products supplied at this port, for example VLSFO, HSFO, or MGO.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "port_name",
+                "products"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ports"
+        ],
+        "type": "object"
+      },
+      "name": "batch_add_ports",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Batch Add Ports"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Apply multiple supplier port coverage changes in one confirmed call. Supports adding ports with products, removing entire ports, and replacing a port's full product list. Use when a supplier asks to update several coverage entries at once instead of calling add_port, remove_port, or update_products repeatedly.",
+      "inputSchema": {
+        "properties": {
+          "updates": {
+            "description": "Array of supplier coverage update operations to apply together. Maximum 20 items per call; each item must include action and port_name, with products for add_port and set_products.",
+            "items": {
+              "properties": {
+                "action": {
+                  "description": "Coverage operation to apply for this port: add_port adds products, remove_port deletes the port, and set_products replaces the complete product list.",
+                  "enum": [
+                    "add_port",
+                    "remove_port",
+                    "set_products"
+                  ],
+                  "type": "string"
+                },
+                "port_name": {
+                  "description": "Supported canonical port name to update in this supplier coverage profile. Use list_route_ports or get_my_ports first if the current port name is uncertain.",
+                  "type": "string"
+                },
+                "products": {
+                  "description": "Fuel products for add_port or set_products actions, for example VLSFO, HSFO, or MGO. Omit for remove_port operations.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "action",
+                "port_name"
+              ],
+              "type": "object"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "updates"
+        ],
+        "type": "object"
+      },
+      "name": "batch_update_port_coverage",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Batch Update Port Coverage"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Submit or refresh indicative fuel prices per supported canonical port and product for this supplier account.",
+      "inputSchema": {
+        "properties": {
+          "prices": {
+            "description": "Array of indicative supplier price rows, each tied to a covered port and fuel product.",
+            "items": {
+              "properties": {
+                "currency": {
+                  "description": "Currency code for the submitted indicative price, defaulting to USD.",
+                  "type": "string"
+                },
+                "port": {
+                  "description": "Supplier-covered supported canonical port name where this indicative price applies.",
+                  "type": "string"
+                },
+                "price": {
+                  "description": "Indicative price per metric tonne for this port and product.",
+                  "type": "number"
+                },
+                "product": {
+                  "description": "Fuel product code for the price row, such as VLSFO, HSFO, or MGO.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "port",
+                "product",
+                "price"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "prices"
+        ],
+        "type": "object"
+      },
+      "name": "update_supplier_prices",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Update Supplier Prices"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Generate a one-time magic login link to the Bulugo web dashboard for the authenticated user. Use when the user asks to open their dashboard, account, leads, port coverage, API usage, or developer/API key pages.",
+      "inputSchema": {
+        "properties": {
+          "page": {
+            "description": "Optional dashboard section to open. Good values: \"ports\", \"leads\", \"usage\", \"developer\". Omit to open the dashboard home.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "open_dashboard",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Open Dashboard"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return the supplier's current displayed tier together with performance context: stable or at-risk status, quality score, percentile, port count, next-tier blockers, and recommended actions to improve. Use this when the supplier asks what tier they are in, whether they need to improve, or what actions would help them climb from Bronze, Silver, Gold, or Platinum.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_my_supplier_tier",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Get My Supplier Tier"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Inspect the supplier's current submitted prices across all covered ports and products and classify each one as fresh, ageing, stale, or missing. Returns the last submitted price, submission timestamp, age in days, and status per row. Use this when the supplier asks whether they need to upload prices or which ports need a refresh before improving their tier.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "check_my_pricing_freshness",
+      "roleAccess": {
+        "buyer": false,
+        "supplier": true
+      },
+      "title": "Check My Pricing Freshness"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return the authenticated user's safe notification contact state for email, WhatsApp, and Telegram without exposing secrets or verification codes. Use this after MCP authentication/onboarding to see whether WhatsApp is verified and whether Telegram has a linked bot chat id before suggesting notification setup.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_contact_preferences",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Contact Preferences"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Save desired notification contact details and preferences for the authenticated user. Email and WhatsApp must be verified with send_contact_verification and confirm_contact_verification before they are active. Telegram usernames are saved only as labels; Telegram notifications require linking the Bulugo bot chat with the /connect flow.",
+      "inputSchema": {
+        "properties": {
+          "email": {
+            "description": "Email address to use for account and quote notifications.",
+            "type": "string"
+          },
+          "notification_channels": {
+            "description": "Desired active notification channels. Telegram only becomes active after bot linking.",
+            "items": {
+              "enum": [
+                "email",
+                "whatsapp",
+                "telegram"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "notification_prefs": {
+            "additionalProperties": false,
+            "properties": {
+              "leads": {
+                "description": "Notify suppliers when a matching buyer lead arrives.",
+                "type": "boolean"
+              },
+              "price_alerts": {
+                "description": "Notify buyers about relevant fuel price movements.",
+                "type": "boolean"
+              },
+              "quotes": {
+                "description": "Notify buyers when suppliers respond to quote requests.",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "preferred_channel": {
+            "description": "Preferred notification channel once verified/linked.",
+            "enum": [
+              "email",
+              "whatsapp",
+              "telegram"
+            ],
+            "type": "string"
+          },
+          "telegram_username": {
+            "description": "Telegram username label, e.g. @username. This does not activate Telegram notifications until the bot chat is linked.",
+            "type": "string"
+          },
+          "whatsapp_phone": {
+            "description": "WhatsApp number in international format, e.g. +447700900000.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "update_contact_preferences",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Update Contact Preferences"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Send a short-lived verification code for email or WhatsApp, or generate safe Telegram bot-link instructions. Do not use Telegram usernames for outbound verification; Telegram requires the user to message the Bulugo bot with a /connect code.",
+      "inputSchema": {
+        "properties": {
+          "channel": {
+            "description": "Channel to verify or link. Email and WhatsApp receive a 6-digit code; Telegram returns safe bot /connect instructions.",
+            "enum": [
+              "email",
+              "whatsapp",
+              "telegram"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "Email address or WhatsApp number to verify. Omit for Telegram; Telegram returns /connect instructions.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel"
+        ],
+        "type": "object"
+      },
+      "name": "send_contact_verification",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Send Contact Verification"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Confirm the 6-digit code sent by send_contact_verification for email or WhatsApp and mark that channel active for the current authenticated user. This is scoped to contact-channel verification only and does not merge accounts.",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "description": "The exact 6-digit verification code the user received by email or WhatsApp within the active expiry window.",
+            "pattern": "^\\d{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "name": "confirm_contact_verification",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Confirm Contact Verification"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Legacy alias for send_contact_verification. Starts verification for email or WhatsApp with a 6-digit code, or returns Telegram /connect instructions.",
+      "inputSchema": {
+        "properties": {
+          "channel": {
+            "description": "Notification channel to verify or link. Use email or WhatsApp for a 6-digit code, or telegram for bot /connect instructions.",
+            "enum": [
+              "email",
+              "whatsapp",
+              "telegram"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "Email address or WhatsApp number to verify. Omit for Telegram.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel"
+        ],
+        "type": "object"
+      },
+      "name": "send_verification",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Send Verification"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Legacy alias for confirm_contact_verification. Confirms the 6-digit code sent for email or WhatsApp and activates that contact channel.",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "description": "The exact 6-digit verification code the user received by email or WhatsApp within the active expiry window.",
+            "pattern": "^\\d{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "name": "confirm_verification",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Confirm Verification"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Create a durable Bulugo human-support handoff for the authenticated MCP or ChatGPT user and return an acknowledgement in the current tool response. Human replies are retrieved later through get_support_handoff_status because MCP is a request-response transport, not a push chat channel.",
+      "inputSchema": {
+        "properties": {
+          "message": {
+            "description": "The user message requesting a human, support team, real person, representative, callback, or live agent.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "name": "request_human_support",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Request Human Support"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Retrieve the current Bulugo support handoff status and bounded stored messages for the authenticated MCP or ChatGPT user. Use after request_human_support to check whether a human has replied through the pull-based MCP return path.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_support_handoff_status",
+      "roleAccess": {
+        "buyer": true,
+        "supplier": true
+      },
+      "title": "Get Support Handoff Status"
+    }
+  ]
+}

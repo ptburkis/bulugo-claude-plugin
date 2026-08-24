@@ -53,15 +53,22 @@ for (const phrase of ['preview', 'confirm', 'destructiveHint', 'openWorldHint', 
   if (!allSkillText.includes(phrase)) fail(`Skill safety guidance missing phrase: ${phrase}`);
 }
 
-const repoText = requiredFiles
-  .filter((file) => file.endsWith('.md') || file.endsWith('.json'))
-  .map((file) => readFileSync(path.join(repoRoot, file), 'utf8'))
-  .join('\n');
+function publicTextFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name === '.git' || entry.name === 'node_modules') return [];
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return publicTextFiles(fullPath);
+    return /\.(md|json|mjs|txt)$/.test(entry.name) ? [fullPath] : [];
+  });
+}
+
+const repoText = publicTextFiles(repoRoot).map((file) => readFileSync(file, 'utf8')).join('\n');
 
 const forbiddenPatterns = [
   /100\.127\.96\.90/,
   /37\.60\.235\.91/,
   /clawd2?\.tail/i,
+  /\/home\/peter\//,
   /blg_[A-Za-z0-9_=-]{8,}/,
   /Authorization:\s*Bearer\s+(?!YOUR_BULUGO_API_KEY)/i
 ];

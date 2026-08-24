@@ -61,11 +61,10 @@ export async function buildCapabilityManifest() {
   const manifest = {
     schemaVersion: 1,
     generatedFrom: {
-      repoPath: canonicalRepo,
+      repository: 'Bulugo canonical MCP implementation',
       commit: git(['rev-parse', 'HEAD']),
       shortCommit: git(['rev-parse', '--short', 'HEAD']),
-      branch: git(['branch', '--show-current']),
-      statusShort: git(['status', '--short'])
+      branch: git(['branch', '--show-current'])
     },
     remoteMcpEndpoint: 'https://my.bulugo.com/v1/mcp',
     counts: {

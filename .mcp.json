@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bulugo": {
+      "type": "http",
+      "url": "https://my.bulugo.com/v1/mcp"
+    }
+  }
+}

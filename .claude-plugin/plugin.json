@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "bulugo",
+  "displayName": "Bulugo Marine Fuel Procurement",
+  "version": "0.1.0",
+  "description": "Marine-fuel buying, supplier, route, lubricant and support workflows backed by Bulugo's live MCP service.",
+  "author": { "name": "Bulugo", "email": "support@bulugo.com", "url": "https://www.bulugo.com" },
+  "homepage": "https://www.bulugo.com",
+  "repository": "https://github.com/ptburkis/bulugo-claude-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["marine-fuel", "bunkers", "procurement", "shipping", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
