@@ -1,0 +1,17 @@
+{
+  "name": "bulugo-claude-plugin",
+  "version": "0.1.0",
+  "description": "Claude plugin packaging Bulugo marine fuel MCP workflows.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "export:capabilities": "node scripts/export-capabilities.mjs --write",
+    "check:structure": "node scripts/validate-structure.mjs",
+    "check:drift": "node scripts/check-tool-drift.mjs",
+    "test": "npm run check:structure && npm run check:drift"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

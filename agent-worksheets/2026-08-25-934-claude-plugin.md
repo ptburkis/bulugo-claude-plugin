@@ -8,7 +8,7 @@
 - Agent/session: agent:devon:subagent:bdc740bd-8070-4437-b8e4-a4705428e118
 - Branch: feature/934-claude-plugin
 - Started: 2026-08-25T00:14:59+01:00
-- Last updated: 2026-08-25T00:14:59+01:00
+- Last updated: 2026-08-25T00:24:00+01:00
 - Status: in-progress
 
 ## Goal
@@ -32,7 +32,7 @@
 ## Plan
 - [x] Gate / coordination
 - [x] Baseline evidence
-- [ ] Tests first / reproduction
+- [x] Tests first / reproduction
 - [ ] Implementation
 - [ ] Review
 - [ ] Deploy
@@ -47,6 +47,7 @@ Record concise evidence, not giant logs. Include command, result, and artifact p
 | 2026-08-25T00:14:59+01:00 | `curl /api/concerns/934`: concern active, DoD confirmed, no decisions/comments. |
 | 2026-08-25T00:14:59+01:00 | `node --input-type=module` in canonical repo: 47 tools exported from `src/mcp/schemas.js`; 22 resources and 12 prompts exported from `src/mcp/resource-loader.js`. |
 | 2026-08-25T00:14:59+01:00 | Official docs reviewed: Anthropic plugin structure, plugin manifest schema, root `.mcp.json`, validation, `--strict`, and community submission steps. |
+| 2026-08-25T00:24:00+01:00 | Added test/validation scripts before plugin implementation: structure checks, public-data/secret scan, and canonical tool drift comparison. |
 
 ## Decisions
 | Time | Decision | Rationale |
@@ -57,19 +58,20 @@ Record concise evidence, not giant logs. Include command, result, and artifact p
 ## Changes
 | Commit | Summary | Tests/Evidence |
 | --- | --- | --- |
-| pending | Worksheet created and repo initialized. | Concern, standards, docs, and canonical MCP inventory read. |
+| 602f76e | Worksheet created and repo initialized. | Concern, standards, docs, and canonical MCP inventory read. |
+| pending | Test and validation scripts added first. | `npm test` expected to fail until plugin package files and canonical manifest are added. |
 
 ## Verification
-- Automated tests: Pending.
+- Automated tests: Test scripts added; first full pass pending implementation.
 - Manual/browser checks: Not applicable; docs/plugin package only.
 - Deployment: Not applicable; no deploy requested.
 - Logs: Not applicable.
 - Screenshots/artifacts: Not applicable.
 
 ## Handoff
-- Current state: Repository initialized on feature/934-claude-plugin; worksheet created.
-- Last completed step: Standards, concern, official docs, and canonical MCP surface inventory.
-- Next exact step: Generate repo-local tests and capability manifest, then plugin files after Skill Workshop proposal routing.
+- Current state: Repository initialized on feature/934-claude-plugin; worksheet and validation scripts created.
+- Last completed step: Standards, concern, official docs, canonical MCP surface inventory, and test scripts.
+- Next exact step: Route proposed Claude plugin skills through Skill Workshop, then write plugin files and exported capability manifest.
 - Blockers: None.
 - Files likely relevant next: `.claude-plugin/plugin.json`, `.mcp.json`, `skills/*/SKILL.md`, `scripts/*`, `canonical/bulugo-mcp-capabilities.json`.
 - Commands to resume: `cd /home/peter/.openclaw/workspace/repos/bulugo-claude-plugin && git status --short --branch`.
